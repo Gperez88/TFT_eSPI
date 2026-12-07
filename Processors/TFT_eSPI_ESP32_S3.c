@@ -29,17 +29,28 @@
   #endif
 #endif
 
+// PixelRoot32 fork: ESP-IDF 5 renamed the SPI host aliases and ESP-IDF 6
+// removed them. Keep the legacy names available for older cores.
+#include "esp_idf_version.h"
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 0, 0)
+  #define TFT_SPI2_HOST SPI2_HOST
+  #define TFT_SPI3_HOST SPI3_HOST
+#else
+  #define TFT_SPI2_HOST HSPI_HOST
+  #define TFT_SPI3_HOST VSPI_HOST
+#endif
+
 #ifdef ESP32_DMA
   // DMA SPA handle
   spi_device_handle_t dmaHAL;
   #ifdef CONFIG_IDF_TARGET_ESP32
     #define DMA_CHANNEL 1
     #ifdef USE_HSPI_PORT
-      spi_host_device_t spi_host = HSPI_HOST;
+      spi_host_device_t spi_host = TFT_SPI2_HOST;
     #elif defined(USE_FSPI_PORT)
       spi_host_device_t spi_host = SPI_HOST;
     #else // use VSPI port
-      spi_host_device_t spi_host = VSPI_HOST;
+      spi_host_device_t spi_host = TFT_SPI3_HOST;
     #endif
   #else
     #ifdef USE_HSPI_PORT
